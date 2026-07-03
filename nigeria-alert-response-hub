@@ -1,0 +1,332 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import EmergencyForm from "@/components/EmergencyForm";
+import Dashboard from "@/components/Dashboard";
+import LiveThreatMap from "@/components/LiveThreatMap";
+import { AGENCIES, AGENCY_CATEGORIES } from "@/data/agencies";
+import {
+  Shield, AlertTriangle, MapPin, Users, Eye, Activity,
+  Radar, Radio, Lock, Zap, Fingerprint, Camera, ArrowRight
+} from "lucide-react";
+
+const Index = () => {
+  const [currentView, setCurrentView] = useState<"home" | "form" | "dashboard">("home");
+  const [category, setCategory] = useState<string>('All');
+
+  const filteredAgencies = category === 'All'
+    ? AGENCIES
+    : AGENCIES.filter(a => a.category === category);
+
+  if (currentView === "form") {
+    return (
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto pt-8">
+          <EmergencyForm
+            onSubmit={() => setCurrentView("dashboard")}
+            onCancel={() => setCurrentView("home")}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (currentView === "dashboard") return <Dashboard />;
+
+  return (
+    <div className="min-h-screen bg-background overflow-hidden">
+      {/* HERO */}
+      <section id="emergency" className="relative pt-10 pb-16 md:pt-16 md:pb-24 px-4">
+        <div className="absolute inset-0 bg-gradient-glow pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[500px] grid-lines opacity-20 pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+
+        <div className="relative max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-6 animate-slide-up">
+              <Badge className="bg-primary/10 text-primary border border-primary/30 rounded-full px-3 py-1">
+                <span className="relative flex h-2 w-2 mr-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 animate-ping" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+                </span>
+                Live · Nationwide surveillance active
+              </Badge>
+
+              <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
+                Every alert,
+                <br />
+                <span className="text-gradient">every second,</span>
+                <br />
+                every agency.
+              </h1>
+
+              <p className="text-lg text-muted-foreground max-w-xl">
+                Nigeria's unified emergency command network. Report threats, track live incidents,
+                and coordinate response across {AGENCIES.length}+ security agencies in real time.
+              </p>
+
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Button
+                  size="lg"
+                  onClick={() => setCurrentView("form")}
+                  className="h-12 bg-gradient-emergency text-emergency-critical-foreground shadow-emergency border-0 hover:opacity-90"
+                >
+                  <AlertTriangle className="mr-2 h-5 w-5" />
+                  Report Emergency
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => setCurrentView("dashboard")}
+                  className="h-12 border-border/60 bg-card/50 backdrop-blur"
+                >
+                  <Eye className="mr-2 h-5 w-5" />
+                  Command Center
+                </Button>
+              </div>
+
+              <div className="flex gap-6 pt-4 text-sm">
+                <div>
+                  <div className="font-display text-2xl font-bold text-gradient">{AGENCIES.length}+</div>
+                  <div className="text-muted-foreground text-xs uppercase tracking-wider">Agencies</div>
+                </div>
+                <div className="w-px bg-border" />
+                <div>
+                  <div className="font-display text-2xl font-bold text-gradient">24/7</div>
+                  <div className="text-muted-foreground text-xs uppercase tracking-wider">Monitoring</div>
+                </div>
+                <div className="w-px bg-border" />
+                <div>
+                  <div className="font-display text-2xl font-bold text-gradient">&lt; 90s</div>
+                  <div className="text-muted-foreground text-xs uppercase tracking-wider">Dispatch</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Live map preview */}
+            <div className="lg:col-span-5 relative h-[420px] animate-fade-in">
+              <div className="absolute -inset-4 bg-gradient-accent opacity-30 blur-3xl rounded-full" />
+              <div className="relative h-full bento-card p-2">
+                <LiveThreatMap height="100%" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BENTO GRID */}
+      <section className="px-4 pb-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-8 flex items-end justify-between flex-wrap gap-4">
+            <div>
+              <div className="text-xs uppercase tracking-[0.2em] text-primary/80 mb-2">Security Suite</div>
+              <h2 className="font-display text-3xl md:text-4xl font-bold">Built for tactical response.</h2>
+            </div>
+            <p className="text-muted-foreground max-w-md">
+              A modular command surface combining live intelligence, biometric verification,
+              and multi-agency dispatch in a single workflow.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-[220px] gap-4">
+            {/* Live Map — large */}
+            <div className="bento-card p-2 md:col-span-2 lg:col-span-2 row-span-2 overflow-hidden group">
+              <LiveThreatMap height="100%" />
+            </div>
+
+            {/* Real-time detection */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <Radar className="h-8 w-8 text-primary" />
+                <Badge className="bg-emergency-success/20 text-emergency-success border border-emergency-success/30">Active</Badge>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-semibold">Radar Detection</h3>
+                <p className="text-sm text-muted-foreground mt-1">AI monitors anomalous movement patterns across surveilled zones.</p>
+              </div>
+            </div>
+
+            {/* Live camera count */}
+            <div className="bento-card p-6 flex flex-col justify-between bg-gradient-mesh">
+              <Camera className="h-8 w-8 text-primary" />
+              <div>
+                <div className="font-display text-4xl font-bold text-gradient">1,248</div>
+                <p className="text-sm text-muted-foreground mt-1">Surveillance feeds online across 36 states</p>
+              </div>
+            </div>
+
+            {/* Biometric */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <Fingerprint className="h-8 w-8 text-primary" />
+              <div>
+                <h3 className="font-display text-lg font-semibold">Identity Verification</h3>
+                <p className="text-sm text-muted-foreground mt-1">Cross-reference biometrics against national watchlists.</p>
+              </div>
+            </div>
+
+            {/* Fake alert */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <Zap className="h-8 w-8 text-emergency-warning" />
+              <div>
+                <h3 className="font-display text-lg font-semibold">Fake Alert Filter</h3>
+                <p className="text-sm text-muted-foreground mt-1">ML classifier prunes hoax reports before dispatch.</p>
+              </div>
+            </div>
+
+            {/* Encrypted comms */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <div className="flex items-center gap-2">
+                <Lock className="h-8 w-8 text-primary" />
+                <div className="h-2 w-2 rounded-full bg-emergency-success animate-pulse" />
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-semibold">Encrypted Channel</h3>
+                <p className="text-sm text-muted-foreground mt-1">End-to-end tactical comms between units and command.</p>
+              </div>
+            </div>
+
+            {/* Response teams */}
+            <div className="bento-card p-6 flex flex-col justify-between bg-gradient-mesh">
+              <Users className="h-8 w-8 text-primary" />
+              <div>
+                <div className="font-display text-4xl font-bold text-gradient">247</div>
+                <p className="text-sm text-muted-foreground mt-1">Tactical units on standby nationwide</p>
+              </div>
+            </div>
+
+            {/* Response time — wide */}
+            <div className="bento-card p-6 md:col-span-2 flex items-center gap-6 bg-gradient-mesh">
+              <Activity className="h-14 w-14 text-primary shrink-0" />
+              <div className="flex-1">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-display text-5xl font-bold text-gradient">4.2m</span>
+                  <span className="text-emergency-success text-sm">-38% vs last quarter</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">Average verified-dispatch latency across all agencies</p>
+              </div>
+            </div>
+
+            {/* Location share */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <MapPin className="h-8 w-8 text-emergency-info" />
+              <div>
+                <h3 className="font-display text-lg font-semibold">Auto-Geolocation</h3>
+                <p className="text-sm text-muted-foreground mt-1">Precise GPS attached to every alert, streamed live.</p>
+              </div>
+            </div>
+
+            {/* Multi-agency */}
+            <div className="bento-card p-6 flex flex-col justify-between">
+              <Radio className="h-8 w-8 text-primary" />
+              <div>
+                <h3 className="font-display text-lg font-semibold">Multi-Agency Relay</h3>
+                <p className="text-sm text-muted-foreground mt-1">Alerts routed simultaneously to relevant units.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AGENCIES */}
+      <section className="px-4 pb-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-8 flex items-end justify-between flex-wrap gap-4">
+            <div>
+              <div className="text-xs uppercase tracking-[0.2em] text-primary/80 mb-2">Network</div>
+              <h2 className="font-display text-3xl md:text-4xl font-bold">
+                {AGENCIES.length} connected agencies.
+              </h2>
+              <p className="text-muted-foreground mt-2 max-w-xl">
+                Every report is intelligently routed to the agencies best equipped to respond.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-6">
+            {(['All', ...AGENCY_CATEGORIES] as const).map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategory(c)}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
+                  category === c
+                    ? 'bg-primary text-primary-foreground border-primary shadow-glow'
+                    : 'bg-card/50 border-border/60 text-muted-foreground hover:text-foreground hover:border-primary/40'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredAgencies.map((a) => (
+              <div key={a.id} className="bento-card p-5 group">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="rounded-lg bg-primary/10 border border-primary/20 p-2">
+                    <Shield className="h-5 w-5 text-primary" />
+                  </div>
+                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider border-border/60">
+                    {a.category}
+                  </Badge>
+                </div>
+                <h3 className="font-display font-semibold text-base leading-tight">{a.name}</h3>
+                <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                  <div className="flex justify-between"><span>Short</span><span className="font-mono text-foreground/80">{a.short}</span></div>
+                  <div className="flex justify-between"><span>Hotline</span><span className="font-mono text-foreground/80">{a.hotline}</span></div>
+                  <div className="flex justify-between gap-2"><span>HQ</span><span className="text-right text-foreground/80 truncate">{a.hq}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-4 pb-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="relative bento-card p-10 md:p-14 overflow-hidden bg-gradient-mesh">
+            <div className="absolute -right-20 -top-20 w-80 h-80 bg-primary/30 blur-3xl rounded-full" />
+            <div className="relative grid md:grid-cols-2 gap-8 items-center">
+              <div>
+                <h2 className="font-display text-3xl md:text-4xl font-bold">
+                  In danger right now?
+                </h2>
+                <p className="text-muted-foreground mt-3 max-w-md">
+                  Send a live-verified alert with your location. Response teams from the nearest
+                  agency will be notified in under 90 seconds.
+                </p>
+              </div>
+              <div className="flex md:justify-end">
+                <Button
+                  size="lg"
+                  onClick={() => setCurrentView("form")}
+                  className="h-14 px-8 bg-gradient-emergency text-emergency-critical-foreground shadow-emergency border-0 hover:opacity-90 group"
+                >
+                  <AlertTriangle className="mr-2 h-5 w-5 animate-pulse" />
+                  Report Emergency Now
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-border/60 py-8 px-4">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="rounded-lg bg-gradient-accent p-1.5 shadow-glow">
+              <Shield className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="font-display font-bold">NERS · Nigeria Emergency Response</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Building safer communities through coordinated technology.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Index;
